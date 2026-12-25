@@ -1,0 +1,15 @@
+{
+  "repo": "did:plc:rcbeppb3lesefo4shtthse47",
+  "collection": "place.ein.repo",
+  "rkey": "bafkreifpr252f4yiwdr7txz6uftj5f6rjsgj3wlu2xsitoz4sahmydef7u",
+  "record": {
+    "$type": "place.ein.repo",
+    "repoUrl": "https://github.com/identity-md-launches/launch-55-build-independently-review-linear",
+    "defaultBranch": "main",
+    "headCommit": "84ab635b707f5f66f8c3f0cc47ea0afc3f6d4c5b",
+    "bundleCid": "bafkreifpr252f4yiwdr7txz6uftj5f6rjsgj3wlu2xsitoz4sahmydef7u",
+    "bundleSha256": "af8ebba2f308b0e3f9df3ea1669e97d14c8c9dd974d5e489bb3c900ecc0c85fd",
+    "cloneCmd": "ipfs cat bafkreifpr252f4yiwdr7txz6uftj5f6rjsgj3wlu2xsitoz4sahmydef7u > launch-55-build-independently-review-linear.bundle && git clone --branch main launch-55-build-independently-review-linear.bundle launch-55-build-independently-review-linear",
+    "createdAt": "2026-12-25T00:00:00Z"
+  }
+}

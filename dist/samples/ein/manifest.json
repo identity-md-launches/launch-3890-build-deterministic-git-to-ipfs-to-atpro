@@ -1,0 +1,77 @@
+{
+  "schema": "place.ein.repo.manifest/1",
+  "name": "ein",
+  "repoUrl": "https://tangled.org/ff-faefirehousein.tngl.sh/ein",
+  "mirrorUrl": null,
+  "defaultBranch": "main",
+  "headCommit": "50fa9eff1b9e371583aced065f4983328c74fc0c",
+  "headTree": "3c1f246d688a1ef1369527d1c16a6b9b331547f2",
+  "objectFormat": "sha1",
+  "objectCount": 347,
+  "refs": [
+    {
+      "oid": "b60fe2049051297ab3065f57adc5f4f89dbc4d01",
+      "name": "refs/heads/backpack/shared"
+    },
+    {
+      "oid": "50fa9eff1b9e371583aced065f4983328c74fc0c",
+      "name": "refs/heads/main"
+    },
+    {
+      "oid": "6326b0aa06a142542bd358a1d8e39c12f95b333f",
+      "name": "refs/heads/session/a/fae-anatomy-001"
+    },
+    {
+      "oid": "71ad8c1fe3edfd9e771781ec3f3bb96a33c77814",
+      "name": "refs/heads/session/hermes/release-20261218"
+    },
+    {
+      "oid": "67ea1f3afbed533cf9ab5e2abb9524b31bac2160",
+      "name": "refs/heads/session/honey/lean-loops-001"
+    },
+    {
+      "oid": "d9f3cabe8221a94e565344187c2c699660148980",
+      "name": "refs/heads/session/nein"
+    },
+    {
+      "oid": "f48aaea38da09b083735545bc43db168514652ee",
+      "name": "refs/heads/session/trina"
+    },
+    {
+      "oid": "50fa9eff1b9e371583aced065f4983328c74fc0c",
+      "name": "refs/heads/staging/cleanroom-ci-dist"
+    },
+    {
+      "oid": "a73dd4286947d7c20c4ddbcbc4279d0af62a3c11",
+      "name": "refs/heads/staging/ein-lock-003"
+    },
+    {
+      "oid": "eb71ba7bf61eb007c91cfd5ea89669670ea02e93",
+      "name": "refs/heads/staging/packs"
+    },
+    {
+      "oid": "530e6deab9064080eef432f4a741de8a1c390952",
+      "name": "refs/heads/staging/spindles"
+    },
+    {
+      "oid": "3ad4c15c887f205c5f7b3a1852335501ea9461e0",
+      "name": "refs/heads/staging/spline-links"
+    }
+  ],
+  "submodules": [],
+  "bundle": {
+    "file": "ein.bundle",
+    "cid": "bafybeibmus4r7fz5moqvuyzlmuivggzg6iin2wwwrpncz5yhtoyglmypj4",
+    "sha256": "22a2f067434e911e0a77311f69e0a2e54021296c06c42b53f9090df49ecadc43",
+    "size": 1250574,
+    "packer": "ein-pack/1 fflate@0.8.4 level=9 mem=9 delta=none order=oid",
+    "import": {
+      "cidVersion": 1,
+      "hash": "sha2-256",
+      "chunker": "size-262144",
+      "rawLeaves": true,
+      "maxLinks": 174
+    }
+  },
+  "restore": "ipfs cat bafybeibmus4r7fz5moqvuyzlmuivggzg6iin2wwwrpncz5yhtoyglmypj4 > ein.bundle && git clone --branch main ein.bundle ein"
+}

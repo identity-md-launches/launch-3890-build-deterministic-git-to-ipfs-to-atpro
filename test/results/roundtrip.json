@@ -1,0 +1,176 @@
+[
+  {
+    "url": "https://tangled.org/ff-faefirehousein.tngl.sh/ein",
+    "head": "50fa9eff1b9e371583aced065f4983328c74fc0c",
+    "tree": "3c1f246d688a1ef1369527d1c16a6b9b331547f2",
+    "manifestCid": "bafkreiaixwz3p6rronnqk5jsvyw4mmwiih6omj7wzwrt4gn5f3kukf5aay",
+    "bundleCid": "bafybeibmus4r7fz5moqvuyzlmuivggzg6iin2wwwrpncz5yhtoyglmypj4",
+    "bundleSha256": "22a2f067434e911e0a77311f69e0a2e54021296c06c42b53f9090df49ecadc43",
+    "checks": [
+      {
+        "name": "a second clone and convert gives identical ein.bundle",
+        "ok": true
+      },
+      {
+        "name": "a second clone and convert gives identical manifest.json",
+        "ok": true
+      },
+      {
+        "name": "a second clone and convert gives identical create-record.json",
+        "ok": true
+      },
+      {
+        "name": "a second clone and convert gives identical create-job.json",
+        "ok": true
+      },
+      {
+        "name": "the reader node does not hold the CIDs beforehand",
+        "ok": true
+      },
+      {
+        "name": "ipfs cat <manifest CID> returns the manifest",
+        "ok": true
+      },
+      {
+        "name": "restored bundle SHA-256 equals the manifest",
+        "ok": true
+      },
+      {
+        "name": "HEAD is identical to an ordinary upstream clone",
+        "ok": true
+      },
+      {
+        "name": "tree is identical to an ordinary upstream clone",
+        "ok": true
+      },
+      {
+        "name": "the clone is on the default branch",
+        "ok": true
+      },
+      {
+        "name": "all 12 branches and tags match git ls-remote",
+        "ok": true
+      },
+      {
+        "name": "git fsck --full --strict is clean",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "url": "https://tangled.org/ff-faefirehousein.tngl.sh/eintile_planes",
+    "head": "10e89b749cd6d3618d2d28f60f94ba1758f1d98f",
+    "tree": "577c10804b151868cf3631a8c419d0ef6299d49e",
+    "manifestCid": "bafkreiewhg6eodv6hz5otlera5tml5y75uisfa5ntcybim3uvf7pdc7z6y",
+    "bundleCid": "bafybeifn7vxrg5wa7xb5bhc5zij4fveepirc3n2nvkzhyu5534idrz7wa4",
+    "bundleSha256": "0e46481cb7aaa327aacf0a7ae3ba0d6f3af017470614b3159289613ac7c92e79",
+    "checks": [
+      {
+        "name": "a second clone and convert gives identical eintile_planes.bundle",
+        "ok": true
+      },
+      {
+        "name": "a second clone and convert gives identical manifest.json",
+        "ok": true
+      },
+      {
+        "name": "a second clone and convert gives identical create-record.json",
+        "ok": true
+      },
+      {
+        "name": "a second clone and convert gives identical create-job.json",
+        "ok": true
+      },
+      {
+        "name": "the reader node does not hold the CIDs beforehand",
+        "ok": true
+      },
+      {
+        "name": "ipfs cat <manifest CID> returns the manifest",
+        "ok": true
+      },
+      {
+        "name": "restored bundle SHA-256 equals the manifest",
+        "ok": true
+      },
+      {
+        "name": "HEAD is identical to an ordinary upstream clone",
+        "ok": true
+      },
+      {
+        "name": "tree is identical to an ordinary upstream clone",
+        "ok": true
+      },
+      {
+        "name": "the clone is on the default branch",
+        "ok": true
+      },
+      {
+        "name": "all 7 branches and tags match git ls-remote",
+        "ok": true
+      },
+      {
+        "name": "git fsck --full --strict is clean",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "url": "https://github.com/identity-md-launches/launch-55-build-independently-review-linear",
+    "head": "84ab635b707f5f66f8c3f0cc47ea0afc3f6d4c5b",
+    "tree": "d90200a760d4f37c1ba9d04fff7124b4d1c75d13",
+    "manifestCid": "bafkreigi6w6qcljypdf2i7aybv7esycq77hlc6h6yn7p43qlw56gxcu6ey",
+    "bundleCid": "bafkreifpr252f4yiwdr7txz6uftj5f6rjsgj3wlu2xsitoz4sahmydef7u",
+    "bundleSha256": "af8ebba2f308b0e3f9df3ea1669e97d14c8c9dd974d5e489bb3c900ecc0c85fd",
+    "checks": [
+      {
+        "name": "a second clone and convert gives identical launch-55-build-independently-review-linear.bundle",
+        "ok": true
+      },
+      {
+        "name": "a second clone and convert gives identical manifest.json",
+        "ok": true
+      },
+      {
+        "name": "a second clone and convert gives identical create-record.json",
+        "ok": true
+      },
+      {
+        "name": "a second clone and convert gives identical create-job.json",
+        "ok": true
+      },
+      {
+        "name": "the reader node does not hold the CIDs beforehand",
+        "ok": true
+      },
+      {
+        "name": "ipfs cat <manifest CID> returns the manifest",
+        "ok": true
+      },
+      {
+        "name": "restored bundle SHA-256 equals the manifest",
+        "ok": true
+      },
+      {
+        "name": "HEAD is identical to an ordinary upstream clone",
+        "ok": true
+      },
+      {
+        "name": "tree is identical to an ordinary upstream clone",
+        "ok": true
+      },
+      {
+        "name": "the clone is on the default branch",
+        "ok": true
+      },
+      {
+        "name": "all 2 branches and tags match git ls-remote",
+        "ok": true
+      },
+      {
+        "name": "git fsck --full --strict is clean",
+        "ok": true
+      }
+    ]
+  }
+]

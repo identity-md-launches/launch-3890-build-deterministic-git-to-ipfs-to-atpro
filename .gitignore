@@ -1,0 +1,6 @@
+node_modules/
+out/
+test/scratch/
+*.tsbuildinfo
+.imd/
+.DS_Store

@@ -1,0 +1,16 @@
+{
+  "repo": "did:plc:rcbeppb3lesefo4shtthse47",
+  "collection": "place.ein.job",
+  "rkey": "bafkreigi6w6qcljypdf2i7aybv7esycq77hlc6h6yn7p43qlw56gxcu6ey",
+  "record": {
+    "$type": "place.ein.job",
+    "repo": {
+      "uri": "at://did:plc:rcbeppb3lesefo4shtthse47/place.ein.repo/bafkreifpr252f4yiwdr7txz6uftj5f6rjsgj3wlu2xsitoz4sahmydef7u",
+      "cid": "bafyreienlsrw56a6zanxr6ut7pzqiyhgtrhbiysmxx7xbsm44ms6tfuydm"
+    },
+    "manifestCid": "bafkreigi6w6qcljypdf2i7aybv7esycq77hlc6h6yn7p43qlw56gxcu6ey",
+    "bundleCid": "bafkreifpr252f4yiwdr7txz6uftj5f6rjsgj3wlu2xsitoz4sahmydef7u",
+    "headCommit": "84ab635b707f5f66f8c3f0cc47ea0afc3f6d4c5b",
+    "createdAt": "2026-12-25T00:00:00Z"
+  }
+}

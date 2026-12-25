@@ -1,0 +1,25 @@
+{
+  "lexicon": 1,
+  "id": "place.ein.repo",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Anchors one snapshot of a public git repository, stored on IPFS as a git bundle.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": ["repoUrl", "defaultBranch", "headCommit", "bundleCid", "bundleSha256", "cloneCmd", "createdAt"],
+        "properties": {
+          "repoUrl": { "type": "string", "format": "uri", "description": "The https URL that was cloned." },
+          "mirrorUrl": { "type": "string", "format": "uri", "description": "A public mirror. Left out when there is none." },
+          "defaultBranch": { "type": "string", "maxLength": 255 },
+          "headCommit": { "type": "string", "minLength": 40, "maxLength": 64 },
+          "bundleCid": { "type": "string", "format": "cid" },
+          "bundleSha256": { "type": "string", "minLength": 64, "maxLength": 64, "description": "SHA-256 of the whole bundle file, in lowercase hex." },
+          "cloneCmd": { "type": "string", "maxLength": 2000 },
+          "createdAt": { "type": "string", "format": "datetime" }
+        }
+      }
+    }
+  }
+}

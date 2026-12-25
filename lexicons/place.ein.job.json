@@ -1,0 +1,22 @@
+{
+  "lexicon": 1,
+  "id": "place.ein.job",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Receipt for one conversion. Links a place.ein.repo record to the manifest it was made from.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": ["repo", "manifestCid", "bundleCid", "headCommit", "createdAt"],
+        "properties": {
+          "repo": { "type": "ref", "ref": "com.atproto.repo.strongRef" },
+          "manifestCid": { "type": "string", "format": "cid" },
+          "bundleCid": { "type": "string", "format": "cid" },
+          "headCommit": { "type": "string", "minLength": 40, "maxLength": 64 },
+          "createdAt": { "type": "string", "format": "datetime" }
+        }
+      }
+    }
+  }
+}

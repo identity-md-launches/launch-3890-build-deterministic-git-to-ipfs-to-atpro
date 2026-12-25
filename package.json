@@ -1,0 +1,37 @@
+{
+  "name": "ein-anchor",
+  "version": "1.0.0",
+  "description": "Pack a public git repository into a byte-deterministic bundle, pin it to IPFS as CIDv1, and anchor it to an ATProto record.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "ein-anchor": "cli/ein-anchor.ts"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/core.test.ts test/cli.test.ts",
+    "test:roundtrip": "node test/roundtrip.ts",
+    "test:browser": "node test/browser.mjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.4"
+  },
+  "devDependencies": {
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@fontsource-variable/schibsted-grotesk": "5.3.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}

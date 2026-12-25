@@ -1,0 +1,57 @@
+{
+  "schema": "place.ein.repo.manifest/1",
+  "name": "eintile_planes",
+  "repoUrl": "https://tangled.org/ff-faefirehousein.tngl.sh/eintile_planes",
+  "mirrorUrl": null,
+  "defaultBranch": "main",
+  "headCommit": "10e89b749cd6d3618d2d28f60f94ba1758f1d98f",
+  "headTree": "577c10804b151868cf3631a8c419d0ef6299d49e",
+  "objectFormat": "sha1",
+  "objectCount": 229,
+  "refs": [
+    {
+      "oid": "10e89b749cd6d3618d2d28f60f94ba1758f1d98f",
+      "name": "refs/heads/main"
+    },
+    {
+      "oid": "10e89b749cd6d3618d2d28f60f94ba1758f1d98f",
+      "name": "refs/heads/staging/cleanroom-ci-dist"
+    },
+    {
+      "oid": "16c922b4dddec2695383c5d3765b5cbb1240ab0b",
+      "name": "refs/heads/staging/einspline"
+    },
+    {
+      "oid": "cb0ed9533bc6f716936aa95bad2e1eedaec2544f",
+      "name": "refs/heads/staging/monotile-corpus-20261219"
+    },
+    {
+      "oid": "2d0355ce254eeaf0d9f259d8372f26735fdc1a04",
+      "name": "refs/heads/staging/packs"
+    },
+    {
+      "oid": "2cc343aa117398ebe72568d13f92cfa2a4ae1027",
+      "name": "refs/heads/staging/spindles"
+    },
+    {
+      "oid": "4aa712afa03d6368f1831c6ee9fdae74229c43ef",
+      "name": "refs/heads/staging/spline-links"
+    }
+  ],
+  "submodules": [],
+  "bundle": {
+    "file": "eintile_planes.bundle",
+    "cid": "bafybeifn7vxrg5wa7xb5bhc5zij4fveepirc3n2nvkzhyu5534idrz7wa4",
+    "sha256": "0e46481cb7aaa327aacf0a7ae3ba0d6f3af017470614b3159289613ac7c92e79",
+    "size": 5709026,
+    "packer": "ein-pack/1 fflate@0.8.4 level=9 mem=9 delta=none order=oid",
+    "import": {
+      "cidVersion": 1,
+      "hash": "sha2-256",
+      "chunker": "size-262144",
+      "rawLeaves": true,
+      "maxLinks": 174
+    }
+  },
+  "restore": "ipfs cat bafybeifn7vxrg5wa7xb5bhc5zij4fveepirc3n2nvkzhyu5534idrz7wa4 > eintile_planes.bundle && git clone --branch main eintile_planes.bundle eintile_planes"
+}

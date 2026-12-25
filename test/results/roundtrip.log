@@ -1,0 +1,106 @@
+Round trip: public repository -> bundle -> IPFS -> git clone
+date  2026-12-25T14:37:31.516Z
+node  v24.21.0   git version 2.43.0   ipfs version 0.39.0
+reader peers: 1 (the publisher only)
+
+== https://tangled.org/ff-faefirehousein.tngl.sh/ein
+   Cloning    https://tangled.org/ff-faefirehousein.tngl.sh/ein
+   HEAD       50fa9eff1b9e371583aced065f4983328c74fc0c on main
+   Tree       3c1f246d688a1ef1369527d1c16a6b9b331547f2
+   Bundle     1250574 bytes, 347 objects, 12 refs
+   SHA-256    22a2f067434e911e0a77311f69e0a2e54021296c06c42b53f9090df49ecadc43
+   Bundle CID bafybeibmus4r7fz5moqvuyzlmuivggzg6iin2wwwrpncz5yhtoyglmypj4
+   Manifest   bafkreiaixwz3p6rronnqk5jsvyw4mmwiih6omj7wzwrt4gn5f3kukf5aay
+   Record     Unsigned payloads for did:plc:rcbeppb3lesefo4shtthse47. Post them to https://org.tngl.sh/xrpc/com.atproto.repo.createRecord
+   Pinned     yes, by Kubo 0.39.0
+   Restore    ipfs cat bafybeibmus4r7fz5moqvuyzlmuivggzg6iin2wwwrpncz5yhtoyglmypj4 > ein.bundle && git clone --branch main ein.bundle ein
+   PASS  a second clone and convert gives identical ein.bundle
+   PASS  a second clone and convert gives identical manifest.json
+   PASS  a second clone and convert gives identical create-record.json
+   PASS  a second clone and convert gives identical create-job.json
+   PASS  the reader node does not hold the CIDs beforehand
+   PASS  ipfs cat <manifest CID> returns the manifest
+   $ ipfs cat bafybeibmus4r7fz5moqvuyzlmuivggzg6iin2wwwrpncz5yhtoyglmypj4 > ein.bundle && git clone --branch main ein.bundle ein
+   PASS  restored bundle SHA-256 equals the manifest
+   restored  git rev-parse HEAD 50fa9eff1b9e371583aced065f4983328c74fc0c   HEAD^{tree} 3c1f246d688a1ef1369527d1c16a6b9b331547f2
+   upstream  git rev-parse HEAD 50fa9eff1b9e371583aced065f4983328c74fc0c   HEAD^{tree} 3c1f246d688a1ef1369527d1c16a6b9b331547f2
+   PASS  HEAD is identical to an ordinary upstream clone
+   PASS  tree is identical to an ordinary upstream clone
+   PASS  the clone is on the default branch
+   PASS  all 12 branches and tags match git ls-remote
+   PASS  git fsck --full --strict is clean
+
+== https://tangled.org/ff-faefirehousein.tngl.sh/eintile_planes
+   Cloning    https://tangled.org/ff-faefirehousein.tngl.sh/eintile_planes
+   HEAD       10e89b749cd6d3618d2d28f60f94ba1758f1d98f on main
+   Tree       577c10804b151868cf3631a8c419d0ef6299d49e
+   Bundle     5709026 bytes, 229 objects, 7 refs
+   SHA-256    0e46481cb7aaa327aacf0a7ae3ba0d6f3af017470614b3159289613ac7c92e79
+   Bundle CID bafybeifn7vxrg5wa7xb5bhc5zij4fveepirc3n2nvkzhyu5534idrz7wa4
+   Manifest   bafkreiewhg6eodv6hz5otlera5tml5y75uisfa5ntcybim3uvf7pdc7z6y
+   Record     Unsigned payloads for did:plc:rcbeppb3lesefo4shtthse47. Post them to https://org.tngl.sh/xrpc/com.atproto.repo.createRecord
+   Pinned     yes, by Kubo 0.39.0
+   Restore    ipfs cat bafybeifn7vxrg5wa7xb5bhc5zij4fveepirc3n2nvkzhyu5534idrz7wa4 > eintile_planes.bundle && git clone --branch main eintile_planes.bundle eintile_planes
+   PASS  a second clone and convert gives identical eintile_planes.bundle
+   PASS  a second clone and convert gives identical manifest.json
+   PASS  a second clone and convert gives identical create-record.json
+   PASS  a second clone and convert gives identical create-job.json
+   PASS  the reader node does not hold the CIDs beforehand
+   PASS  ipfs cat <manifest CID> returns the manifest
+   $ ipfs cat bafybeifn7vxrg5wa7xb5bhc5zij4fveepirc3n2nvkzhyu5534idrz7wa4 > eintile_planes.bundle && git clone --branch main eintile_planes.bundle eintile_planes
+   PASS  restored bundle SHA-256 equals the manifest
+   restored  git rev-parse HEAD 10e89b749cd6d3618d2d28f60f94ba1758f1d98f   HEAD^{tree} 577c10804b151868cf3631a8c419d0ef6299d49e
+   upstream  git rev-parse HEAD 10e89b749cd6d3618d2d28f60f94ba1758f1d98f   HEAD^{tree} 577c10804b151868cf3631a8c419d0ef6299d49e
+   PASS  HEAD is identical to an ordinary upstream clone
+   PASS  tree is identical to an ordinary upstream clone
+   PASS  the clone is on the default branch
+   PASS  all 7 branches and tags match git ls-remote
+   PASS  git fsck --full --strict is clean
+
+== https://github.com/identity-md-launches/launch-55-build-independently-review-linear
+   Cloning    https://github.com/identity-md-launches/launch-55-build-independently-review-linear
+   HEAD       84ab635b707f5f66f8c3f0cc47ea0afc3f6d4c5b on main
+   Tree       d90200a760d4f37c1ba9d04fff7124b4d1c75d13
+   Bundle     98417 bytes, 59 objects, 2 refs
+   SHA-256    af8ebba2f308b0e3f9df3ea1669e97d14c8c9dd974d5e489bb3c900ecc0c85fd
+   Bundle CID bafkreifpr252f4yiwdr7txz6uftj5f6rjsgj3wlu2xsitoz4sahmydef7u
+   Manifest   bafkreigi6w6qcljypdf2i7aybv7esycq77hlc6h6yn7p43qlw56gxcu6ey
+   Record     Unsigned payloads for did:plc:rcbeppb3lesefo4shtthse47. Post them to https://org.tngl.sh/xrpc/com.atproto.repo.createRecord
+   Pinned     yes, by Kubo 0.39.0
+   Restore    ipfs cat bafkreifpr252f4yiwdr7txz6uftj5f6rjsgj3wlu2xsitoz4sahmydef7u > launch-55-build-independently-review-linear.bundle && git clone --branch main launch-55-build-independently-review-linear.bundle launch-55-build-independently-review-linear
+   PASS  a second clone and convert gives identical launch-55-build-independently-review-linear.bundle
+   PASS  a second clone and convert gives identical manifest.json
+   PASS  a second clone and convert gives identical create-record.json
+   PASS  a second clone and convert gives identical create-job.json
+   PASS  the reader node does not hold the CIDs beforehand
+   PASS  ipfs cat <manifest CID> returns the manifest
+   $ ipfs cat bafkreifpr252f4yiwdr7txz6uftj5f6rjsgj3wlu2xsitoz4sahmydef7u > launch-55-build-independently-review-linear.bundle && git clone --branch main launch-55-build-independently-review-linear.bundle launch-55-build-independently-review-linear
+   PASS  restored bundle SHA-256 equals the manifest
+   restored  git rev-parse HEAD 84ab635b707f5f66f8c3f0cc47ea0afc3f6d4c5b   HEAD^{tree} d90200a760d4f37c1ba9d04fff7124b4d1c75d13
+   upstream  git rev-parse HEAD 84ab635b707f5f66f8c3f0cc47ea0afc3f6d4c5b   HEAD^{tree} d90200a760d4f37c1ba9d04fff7124b4d1c75d13
+   PASS  HEAD is identical to an ordinary upstream clone
+   PASS  tree is identical to an ordinary upstream clone
+   PASS  the clone is on the default branch
+   PASS  all 2 branches and tags match git ls-remote
+   PASS  git fsck --full --strict is clean
+
+PASS  46 MB two-level DAG: local bafybeifllsf4ka7nhafkkdphwjnlah72chlvdc62pw642s6neh724fff44 equals Kubo default bafybeifllsf4ka7nhafkkdphwjnlah72chlvdc62pw642s6neh724fff44
+
+== Public gateways, while the publisher node is online (observed, not asserted)
+   https://ipfs.io  bafkreiaixwz3p6rronnqk5jsvyw4mmwiih6omj7wzwrt4gn5f3kukf5aay  HTTP 429  no matching bytes
+   https://dweb.link  bafkreiaixwz3p6rronnqk5jsvyw4mmwiih6omj7wzwrt4gn5f3kukf5aay  HTTP 429  no matching bytes
+   https://4everland.io  bafkreiaixwz3p6rronnqk5jsvyw4mmwiih6omj7wzwrt4gn5f3kukf5aay  TimeoutError
+   https://gateway.pinata.cloud  bafkreiaixwz3p6rronnqk5jsvyw4mmwiih6omj7wzwrt4gn5f3kukf5aay  TimeoutError
+   https://ipfs.orbitor.dev  bafkreiaixwz3p6rronnqk5jsvyw4mmwiih6omj7wzwrt4gn5f3kukf5aay  TimeoutError
+   https://ipfs.io  bafkreiewhg6eodv6hz5otlera5tml5y75uisfa5ntcybim3uvf7pdc7z6y  HTTP 429  no matching bytes
+   https://dweb.link  bafkreiewhg6eodv6hz5otlera5tml5y75uisfa5ntcybim3uvf7pdc7z6y  HTTP 429  no matching bytes
+   https://4everland.io  bafkreiewhg6eodv6hz5otlera5tml5y75uisfa5ntcybim3uvf7pdc7z6y  TypeError
+   https://gateway.pinata.cloud  bafkreiewhg6eodv6hz5otlera5tml5y75uisfa5ntcybim3uvf7pdc7z6y  TypeError
+   https://ipfs.orbitor.dev  bafkreiewhg6eodv6hz5otlera5tml5y75uisfa5ntcybim3uvf7pdc7z6y  TypeError
+   https://ipfs.io  bafkreigi6w6qcljypdf2i7aybv7esycq77hlc6h6yn7p43qlw56gxcu6ey  TypeError
+   https://dweb.link  bafkreigi6w6qcljypdf2i7aybv7esycq77hlc6h6yn7p43qlw56gxcu6ey  TypeError
+   https://4everland.io  bafkreigi6w6qcljypdf2i7aybv7esycq77hlc6h6yn7p43qlw56gxcu6ey  TimeoutError
+   https://gateway.pinata.cloud  bafkreigi6w6qcljypdf2i7aybv7esycq77hlc6h6yn7p43qlw56gxcu6ey  TypeError
+   https://ipfs.orbitor.dev  bafkreigi6w6qcljypdf2i7aybv7esycq77hlc6h6yn7p43qlw56gxcu6ey  TypeError
+
+RESULT  all assertions passed

@@ -1,0 +1,15 @@
+{
+  "repo": "did:plc:rcbeppb3lesefo4shtthse47",
+  "collection": "place.ein.repo",
+  "rkey": "bafybeibmus4r7fz5moqvuyzlmuivggzg6iin2wwwrpncz5yhtoyglmypj4",
+  "record": {
+    "$type": "place.ein.repo",
+    "repoUrl": "https://tangled.org/ff-faefirehousein.tngl.sh/ein",
+    "defaultBranch": "main",
+    "headCommit": "50fa9eff1b9e371583aced065f4983328c74fc0c",
+    "bundleCid": "bafybeibmus4r7fz5moqvuyzlmuivggzg6iin2wwwrpncz5yhtoyglmypj4",
+    "bundleSha256": "22a2f067434e911e0a77311f69e0a2e54021296c06c42b53f9090df49ecadc43",
+    "cloneCmd": "ipfs cat bafybeibmus4r7fz5moqvuyzlmuivggzg6iin2wwwrpncz5yhtoyglmypj4 > ein.bundle && git clone --branch main ein.bundle ein",
+    "createdAt": "2026-12-25T00:00:00Z"
+  }
+}

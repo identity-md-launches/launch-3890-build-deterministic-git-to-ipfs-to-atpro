@@ -1,0 +1,15 @@
+{
+  "repo": "did:plc:rcbeppb3lesefo4shtthse47",
+  "collection": "place.ein.repo",
+  "rkey": "bafybeifn7vxrg5wa7xb5bhc5zij4fveepirc3n2nvkzhyu5534idrz7wa4",
+  "record": {
+    "$type": "place.ein.repo",
+    "repoUrl": "https://tangled.org/ff-faefirehousein.tngl.sh/eintile_planes",
+    "defaultBranch": "main",
+    "headCommit": "10e89b749cd6d3618d2d28f60f94ba1758f1d98f",
+    "bundleCid": "bafybeifn7vxrg5wa7xb5bhc5zij4fveepirc3n2nvkzhyu5534idrz7wa4",
+    "bundleSha256": "0e46481cb7aaa327aacf0a7ae3ba0d6f3af017470614b3159289613ac7c92e79",
+    "cloneCmd": "ipfs cat bafybeifn7vxrg5wa7xb5bhc5zij4fveepirc3n2nvkzhyu5534idrz7wa4 > eintile_planes.bundle && git clone --branch main eintile_planes.bundle eintile_planes",
+    "createdAt": "2026-12-25T00:00:00Z"
+  }
+}

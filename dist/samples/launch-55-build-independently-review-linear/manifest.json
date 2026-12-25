@@ -1,0 +1,37 @@
+{
+  "schema": "place.ein.repo.manifest/1",
+  "name": "launch-55-build-independently-review-linear",
+  "repoUrl": "https://github.com/identity-md-launches/launch-55-build-independently-review-linear",
+  "mirrorUrl": null,
+  "defaultBranch": "main",
+  "headCommit": "84ab635b707f5f66f8c3f0cc47ea0afc3f6d4c5b",
+  "headTree": "d90200a760d4f37c1ba9d04fff7124b4d1c75d13",
+  "objectFormat": "sha1",
+  "objectCount": 59,
+  "refs": [
+    {
+      "oid": "84ab635b707f5f66f8c3f0cc47ea0afc3f6d4c5b",
+      "name": "refs/heads/identitymd/result"
+    },
+    {
+      "oid": "84ab635b707f5f66f8c3f0cc47ea0afc3f6d4c5b",
+      "name": "refs/heads/main"
+    }
+  ],
+  "submodules": [],
+  "bundle": {
+    "file": "launch-55-build-independently-review-linear.bundle",
+    "cid": "bafkreifpr252f4yiwdr7txz6uftj5f6rjsgj3wlu2xsitoz4sahmydef7u",
+    "sha256": "af8ebba2f308b0e3f9df3ea1669e97d14c8c9dd974d5e489bb3c900ecc0c85fd",
+    "size": 98417,
+    "packer": "ein-pack/1 fflate@0.8.4 level=9 mem=9 delta=none order=oid",
+    "import": {
+      "cidVersion": 1,
+      "hash": "sha2-256",
+      "chunker": "size-262144",
+      "rawLeaves": true,
+      "maxLinks": 174
+    }
+  },
+  "restore": "ipfs cat bafkreifpr252f4yiwdr7txz6uftj5f6rjsgj3wlu2xsitoz4sahmydef7u > launch-55-build-independently-review-linear.bundle && git clone --branch main launch-55-build-independently-review-linear.bundle launch-55-build-independently-review-linear"
+}
