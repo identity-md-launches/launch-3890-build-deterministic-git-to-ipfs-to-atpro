@@ -65,7 +65,7 @@ None. No shadows and no overlays. The verdict panel is the only tinted surface, 
 - **Button** `.button`, with `.button-primary` for Verify only. At least 2.75rem high. States: hover, active, `:focus-visible` ring. A label can wrap a file input that uses `.hidden-file`.
 - **Field**: visible label, 1rem text, `aria-invalid` and an `.error` below it. A failed submit moves focus to the field.
 - **Verdict** `.verdict` with `is-working`, `is-verified`, `is-partial`, `is-unavailable` or `is-failed`: icon, `h2`, one sentence. A separate `role="status"` line announces it.
-- **Rows** `.rows` > `.row`: a `.status` word with icon, then a line and a quiet detail. Used by `Checks` and `Sources`.
+- **Rows** `.rows` > `.row`: a `.status` word with icon, then a line and a quiet detail. Used by `Checks` and `Sources`. A source that was redirected to another origin reads "through" instead of "from", with a quiet line naming the server that answered.
 - **Command** `Command`: wrapping `pre` and a copy button that reports success or failure. Only show commands rebuilt from checked fields, and only after the bundle shows that `refs/heads/<defaultBranch>` points at the published commit.
 - **Tile** `Tile`: takes `hex`, or `null` for an empty placeholder. Hidden from screen readers unless `label` is given, since the hash is always printed beside it.
 - **Repository list** `.repos`: tile, name, one button.

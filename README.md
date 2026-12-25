@@ -79,7 +79,7 @@ Paste a manifest CID, bundle CID, handle, DID, or the `at://` address of either 
 
 1. reads the record from the account's PDS with `getRecord` and recomputes its CID;
 2. checks the `place.ein.job` receipt the same way whether it was pasted or found beside the record: every field well formed, its content rebuilds to its CID, it points at this exact record, and its `bundleCid` and `headCommit` equal the record's and the manifest's;
-3. asks every listed gateway for the manifest, and needs matching bytes from two different gateways. Gateways are compared by origin, so `https://IPFS.io:443` and `https://ipfs.io` are one gateway;
+3. asks every listed gateway for the manifest, and needs matching bytes from two different gateways. Gateways are compared by origin, so `https://IPFS.io:443` and `https://ipfs.io` are one gateway. The origin that answers after redirects is the one that counts, so two gateways that redirect to one server are one match, and the receipt names that server. A gateway that moves each CID to its own `<cid>.ipfs.` subdomain is still one gateway;
 4. downloads the bundle, then recomputes its SHA-256 and CID and reads its HEAD;
 5. rebuilds the clone command from the checked fields, and offers it only when the bundle's `refs/heads/<defaultBranch>` points at the published commit, because that branch is what `git clone --branch` checks out. A published command that differs is never offered for copying.
 

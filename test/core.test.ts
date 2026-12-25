@@ -102,13 +102,14 @@ test("bundle header", () => {
 });
 
 test("verdict: verified needs two gateways, a hashed bundle and no failed check", () => {
-  const gateway = { subject: "Manifest", source: "g", url: "u", gateway: true, status: "match", detail: "" } as const;
+  const gateway = { subject: "Manifest", source: "g", url: "https://one.test/ipfs/m", gateway: true, status: "match", detail: "" } as const;
   const base = {
     manifestCid: "m", bundle: { cid: "c", sha256: "s", size: 1, computed: "s", file: "f" }, checks: [], tooLarge: false,
-    sources: [gateway, { ...gateway, url: "v" }],
+    sources: [gateway, { ...gateway, url: "https://two.test/ipfs/m" }],
   } as unknown as Report;
   assert.equal(judge(base).verdict, "verified");
   assert.equal(judge({ ...base, sources: [gateway] }).verdict, "partial");
+  assert.equal(judge({ ...base, sources: [gateway, { ...gateway, url: "https://two.test/ipfs/m", answeredBy: "https://one.test" }] }).verdict, "partial");
   assert.equal(judge({ ...base, sources: [gateway, { ...gateway, gateway: false }] }).verdict, "partial");
   assert.equal(judge({ ...base, bundle: { ...base.bundle!, computed: null } }).verdict, "partial");
   assert.equal(judge({ ...base, checks: [{ id: "x", label: "x", status: "fail", detail: "" }] }).verdict, "failed");

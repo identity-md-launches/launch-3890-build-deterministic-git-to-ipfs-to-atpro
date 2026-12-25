@@ -206,9 +206,15 @@ async function suite(engine) {
       await page.getByRole("heading", { name: "Do not clone this" }).waitFor();
       is(await shownCommand(page).count(), 0, "command hidden");
       await page.snap(join(shots, `failed-${engine}.png`));
+      // Another repository's valid bundle fails the clone command too, and must not leave that behind.
+      await page.locator("input[type=file]").setInputFiles({ name: "ein.bundle", mimeType: "application/octet-stream", buffer: einBundle });
+      await row(page, "Clone command").getByText(ein.headCommit).waitFor();
+      is(await page.locator(".verdict h2").innerText(), "Do not clone this", "verdict for another repository");
       if (process.env.PLANES_BUNDLE) {
         await page.locator("input[type=file]").setInputFiles(process.env.PLANES_BUNDLE);
         await page.getByRole("heading", { name: "Verified", exact: true }).waitFor();
+        await row(page, "Clone command").getByText("Pass").waitFor();
+        is(await shownCommand(page).innerText(), JSON.parse(read("eintile_planes/manifest.json")).restore, "command after the right file");
       }
     }],
     ["one gateway written two ways is refused", { gateway: good }, async (page) => {
@@ -217,6 +223,45 @@ async function suite(engine) {
       await enter(page, ein.manifestCid);
       await page.locator("#gateways-error").getByText("two different gateways").waitFor();
       is(await page.locator(".verdict").count(), 0, "no check ran");
+    }],
+    // Real listeners and real 302 answers, because a replayed route cannot redirect.
+    ["two gateways that redirect to one server count once", null, async (page) => {
+      const servers = [];
+      const listen = async (handler) => {
+        const s = createServer((req, res) => { s.seen.push(req.url); handler(req, res); });
+        s.seen = [];
+        servers.push(s);
+        await new Promise((r) => s.listen(0, "127.0.0.1", r));
+        return `http://127.0.0.1:${s.address().port}`;
+      };
+      const serve = (req, res) => {
+        const body = good[req.url.slice(6)];
+        res.writeHead(body ? 200 : 504, cors).end(body);
+      };
+      const third = await listen(serve);
+      const to = (req, res) => res.writeHead(302, { ...cors, location: third + req.url }).end();
+      const one = await listen(to);
+      const two = await listen(to);
+      const other = await listen(serve);
+      try {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.getByText("Change gateways").click();
+        await page.getByLabel("Gateways, one per line").fill(`${one}\n${two}`);
+        await enter(page, ein.manifestCid);
+        await verdict(page, "Partly checked");
+        is((await page.locator(".verdict p").innerText()).includes("led to one server"), true, "message");
+        is(servers[0].seen.filter((u) => u.endsWith(ein.manifestCid)).length, 2, "manifest requests on the one server");
+        const manifestRows = row(page, "Manifest through");
+        is(await manifestRows.count(), 2, "redirected rows");
+        for (const text of await manifestRows.allInnerTexts()) is(text.includes(`Redirected to ${third}, which answered`), true, "row names the server");
+        is(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, "overflow");
+        await page.snap(join(shots, `redirect-${engine}.png`));
+        await page.getByLabel("Gateways, one per line").fill(`${one}\n${two}\n${other}`);
+        await page.getByRole("button", { name: "Check again" }).click();
+        await verdict(page, "Verified");
+      } finally {
+        for (const s of servers) { s.closeAllConnections(); s.close(); }
+      }
     }],
     ["keyboard sample check keeps the list and focuses the result heading", { gateway: good, delay: 500 }, async (page) => {
       await page.setViewportSize({ width: 390, height: 844 });
@@ -313,7 +358,7 @@ async function suite(engine) {
     cases.push(["LIVE  real gateways, public CID that is not a manifest", null, async (page) => {
       await enter(page, "bafkreigh2akiscaildcqabsyg3dfr6chu3fgpregiymsck7e7aqa4s52zy");
       await slow(page);
-      const rows = (await page.locator(".row", { hasText: "Manifest from" }).allInnerTexts()).map((t) => t.replace(/\n+/g, " "));
+      const rows = (await page.locator(".row", { hasText: /Manifest (from|through)/ }).allInnerTexts()).map((t) => t.replace(/\n+/g, " "));
       log.push(...rows.map((r) => `      ${r}`));
       is(rows.filter((r) => r.startsWith("Match")).length >= 2, true, "two live gateways match");
       await verdict(page, "Unable to check");
@@ -327,7 +372,7 @@ async function suite(engine) {
       await page.getByRole("button", { name: "Verify ein", exact: true }).click();
       await slow(page);
       log.push(`      ${(await page.locator(".verdict").innerText()).replace(/\n+/g, ": ")}`);
-      log.push(...(await page.locator(".row", { hasText: "from" }).allInnerTexts()).filter((t) => /(Manifest|Bundle) from/.test(t)).map((t) => `      ${t.replace(/\n+/g, " ")}`));
+      log.push(...(await page.locator(".row", { hasText: /(Manifest|Bundle) (from|through)/ }).allInnerTexts()).map((t) => `      ${t.replace(/\n+/g, " ")}`));
       is(/Verified|Partly checked/.test(await page.locator(".verdict h2").innerText()), true, "hashes match");
     }]);
   }

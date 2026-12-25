@@ -39,6 +39,8 @@ export interface SourceReceipt {
   subject: "Manifest" | "Bundle" | "Record";
   source: string;
   url: string;
+  /** origin that sent the answer, set only when redirects led away from the origin in `url` */
+  answeredBy?: string;
   gateway: boolean;
   status: SourceStatus;
   detail: string;
@@ -151,12 +153,28 @@ export function readGateways(text: string): string[] {
   return list;
 }
 
-async function download(url: string, limit: number, signal: AbortSignal, timeout: number): Promise<Bytes> {
+/**
+ * How many different servers sent matching bytes. Two gateways that redirect to one server are one
+ * answer, so this counts where the bytes came from. A gateway may also move each CID to its own
+ * subdomain (<cid>.ipfs.host), which is still that gateway.
+ */
+export function matchingServers(sources: SourceReceipt[], subject: SourceReceipt["subject"]): number {
+  const servers = sources
+    .filter((s) => s.gateway && s.subject === subject && s.status === "match")
+    .map((s) => (s.answeredBy ?? new URL(s.url).origin).replace(/^(https?:\/\/)b[a-z2-7]{50,}\.ipfs\./, "$1"));
+  return new Set(servers).size;
+}
+
+/** `onAnswer` gets the final URL as soon as the headers arrive, so a failed answer is attributed too. */
+async function download(
+  url: string, limit: number, signal: AbortSignal, timeout: number, onAnswer: (finalUrl: string) => void,
+): Promise<Bytes> {
   const res = await fetch(url, {
     signal: AbortSignal.any([signal, AbortSignal.timeout(timeout)]),
     credentials: "omit",
     referrerPolicy: "no-referrer",
   });
+  onAnswer(res.url || url);
   if (!res.ok) {
     await res.body?.cancel().catch(() => {});
     throw new Error(
@@ -254,11 +272,15 @@ class Run {
     const base = { subject, url, gateway, source: gateway ? new URL(url).host : "this page’s copy" };
     this.source({ ...base, status: "pending", detail: "Waiting" });
     const start = performance.now();
+    let answeredBy: string | undefined;
     try {
-      const bytes = await download(url, limit, signal, timeout);
+      const bytes = await download(url, limit, signal, timeout, (finalUrl) => {
+        const { origin } = new URL(finalUrl);
+        if (origin !== new URL(url).origin) answeredBy = origin;
+      });
       const r = await checkCid(cid, bytes);
       this.source({
-        ...base,
+        ...base, answeredBy,
         status: r.ok ? "match" : "wrong",
         detail: r.ok ? "Bytes match the CID" : "Sent different bytes",
         sha256: r.sha256, bytes: bytes.length, ms: Math.round(performance.now() - start),
@@ -267,7 +289,7 @@ class Run {
     } catch (e) {
       const stopped = signal.aborted;
       this.source({
-        ...base, status: stopped ? "skipped" : "failed",
+        ...base, answeredBy, status: stopped ? "skipped" : "failed",
         detail: stopped ? stopReason : why(e),
         ms: Math.round(performance.now() - start),
       });
@@ -275,20 +297,19 @@ class Run {
     }
   }
 
-  /** Asks every gateway at once. Settles when two match, or when all have answered. */
+  /** Asks every gateway at once. Settles when two different servers match, or when all have answered. */
   async fromGateways(subject: "Manifest" | "Bundle", cid: Cid, limit: number, timeout: number): Promise<Bytes | null> {
     const stop = new AbortController();
     const signal = AbortSignal.any([this.o.signal, stop.signal]);
     const local = this.pageCopy(cid.text);
     let good: Bytes | null = null;
-    let matches = 0;
     const jobs = this.o.gateways.map(async (g) => {
       const bytes = await this.ask(
         subject, cid, `${g}/ipfs/${cid.text}`, true, limit, signal, timeout, `Stopped after ${NEEDED === 2 ? "two" : NEEDED} gateways matched the CID`,
       );
       if (bytes) {
         good ??= bytes;
-        if (++matches >= NEEDED) stop.abort();
+        if (matchingServers(this.report.sources, subject) >= NEEDED) stop.abort();
       }
     });
     if (local) {
@@ -334,7 +355,7 @@ class Run {
   async checkBundle(bytes: Bytes, head: string | null, branch: string | null) {
     const b = this.report.bundle!;
     const r = await checkCid(parseCid(b.cid), bytes);
-    this.update({ bundle: { ...b, computed: r.sha256, size: b.size ?? bytes.length } });
+    this.update({ bundle: { ...b, computed: r.sha256, size: b.size ?? (r.ok ? bytes.length : null) } });
     this.check(
       "sha", "Bundle SHA-256", !b.sha256 ? (r.ok ? "pass" : "fail") : b.sha256 === r.sha256 ? "pass" : "fail",
       !b.sha256 ? "Computed here. No manifest or record was given to compare it with."
@@ -352,8 +373,9 @@ class Run {
         ? "The bundle lists the published commit as HEAD."
         : `The bundle lists ${header.head ?? "no HEAD"}.`);
     }
-    const command = this.report.checks.find((c) => c.id === "command");
-    if (head && branch && command && command.status !== "fail") {
+    // A published command that differs stays failed. Otherwise the branch is read again from each
+    // file, so the right file clears a failure that a wrong one caused.
+    if (head && branch && this.report.claimedCommand === null) {
       // git clone --branch checks out refs/heads/<branch>, not the bundle's HEAD line.
       const ref = header && !header.prerequisites ? header.refs.find((r) => r.name === `refs/heads/${branch}`) : undefined;
       this.check("command", "Clone command", ref?.oid === head ? "pass" : "fail", ref?.oid === head
@@ -566,7 +588,8 @@ export function judge(r: Report): Pick<Report, "verdict" | "message"> {
     return { verdict: "failed", message: `Failed: ${failed.map((c) => c.label).join(", ")}. Do not use this bundle.` };
   }
   const subject = r.manifestCid ? "Manifest" : "Bundle";
-  const matches = r.sources.filter((s) => s.gateway && s.subject === subject && s.status === "match").length;
+  const rows = r.sources.filter((s) => s.gateway && s.subject === subject && s.status === "match").length;
+  const matches = matchingServers(r.sources, subject);
   const answered = matches === 0 ? "no gateway" : `only ${matches} of ${NEEDED} gateways`;
   // A record is only fully checked through its manifest, reached by a receipt that passed.
   const linked = r.checks.find((c) => c.id === "linked");
@@ -580,6 +603,9 @@ export function judge(r: Report): Pick<Report, "verdict" | "message"> {
   }
   if (r.bundle?.computed && matches >= NEEDED) {
     return { verdict: "verified", message: `Every hash was recomputed in this browser, and ${NEEDED} gateways sent the same bytes.` };
+  }
+  if (r.bundle?.computed && rows > matches) {
+    return { verdict: "partial", message: `Every hash matches, but the ${rows} gateways that sent the ${subject.toLowerCase()} led to one server, so they count once. Add another gateway, then check again.` };
   }
   if (r.bundle?.computed) {
     return { verdict: "partial", message: `Every hash matches, but ${answered} returned the ${subject.toLowerCase()}. Pin it, then check again.` };

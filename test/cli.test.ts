@@ -9,7 +9,7 @@ import { pathToFileURL } from "node:url";
 const temp = mkdtempSync(join(tmpdir(), "ein-cli-"));
 after(() => rmSync(temp, { recursive: true, force: true }));
 const env = {
-  PATH: process.env.PATH, HOME: temp, GIT_CONFIG_NOSYSTEM: "1", GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.com", GIT_COMMITTER_NAME: "t",
+  PATH: process.env.PATH, TMPDIR: tmpdir(), HOME: temp, GIT_CONFIG_NOSYSTEM: "1", GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.com", GIT_COMMITTER_NAME: "t",
   GIT_COMMITTER_EMAIL: "t@example.com", GIT_AUTHOR_DATE: "1700000000 +0000", GIT_COMMITTER_DATE: "1700000000 +0000",
 };
 const git = (dir: string, ...args: string[]) => {
@@ -141,4 +141,17 @@ test("refusals: unsafe URLs, empty repositories and a missing IPFS node", () => 
   assert.equal(r.status, 2);
   assert.match(r.stderr, /Not pinned/);
   assert.equal(JSON.parse(readFileSync(join(temp, "np/pin.json"), "utf8")).pinned, false);
+});
+
+test("0cbbf53b: equal refs and objects give equal bytes, and a renamed branch changes them", () => {
+  const repo = makeRepo("renamed");
+  const manifest = (out: string) => JSON.parse(readFileSync(join(temp, out, "manifest.json"), "utf8"));
+  assert.equal(convert(repo, join(temp, "n1")).status, 0);
+  assert.equal(convert(repo, join(temp, "n2")).status, 0);
+  assert.equal(manifest("n1").bundle.cid, manifest("n2").bundle.cid);
+  git(repo, "branch", "-m", "trunk", "other");
+  assert.equal(convert(repo, join(temp, "n3")).status, 0);
+  assert.equal(manifest("n3").headCommit, manifest("n1").headCommit);
+  assert.equal(manifest("n3").headTree, manifest("n1").headTree);
+  assert.notEqual(manifest("n3").bundle.cid, manifest("n1").bundle.cid);
 });

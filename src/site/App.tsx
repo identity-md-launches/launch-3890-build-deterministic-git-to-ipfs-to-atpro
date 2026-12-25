@@ -68,7 +68,8 @@ function Sources({ sources }: { sources: SourceReceipt[] }) {
         <li key={s.subject + s.url} className="row">
           <span className={`status is-${s.status}`}><Icon name={STATUS_ICON[s.status]} />{STATUS_WORD[s.status]}</span>
           <span className="row-main">
-            <span>{s.subject} from <a href={s.url} rel="noreferrer noopener" target="_blank">{s.source}</a></span>
+            <span>{s.subject} {s.answeredBy ? "through" : "from"} <a href={s.url} rel="noreferrer noopener" target="_blank">{s.source}</a></span>
+            {s.answeredBy && <span className="quiet">Redirected to {s.answeredBy}, which answered</span>}
             <span className="quiet">
               {[s.detail, s.bytes !== undefined && size(s.bytes), s.ms !== undefined && s.status !== "skipped" && (s.ms < 1000 ? `${s.ms} ms` : `${(s.ms / 1000).toFixed(1)} s`)].filter(Boolean).join(", ")}
             </span>
@@ -358,7 +359,7 @@ export function App() {
             />
             {error?.field === "gateways"
               ? <p className="error" id="gateways-error">{error.message}</p>
-              : <p className="quiet" id="gateways-hint">{NEEDED} of them must send matching bytes. Each one sees your IP address and the CID.</p>}
+              : <p className="quiet" id="gateways-hint">{NEEDED} different servers must send matching bytes. Each one sees your IP address and the CID.</p>}
           </details>
         </form>
 
@@ -421,7 +422,7 @@ export function App() {
           <p>Set <code>REPO_URL</code> to your public Tangled or GitHub repository URL and <code>ATPROTO_HANDLE</code> to your own handle before running this command.</p>
           <Command text={CLONE_CLI} label="Converter command" />
           <ol className="steps">
-            <li>The converter packs every branch and tag into one bundle. The same commits always give the same bytes.</li>
+            <li>The converter packs every branch and tag into one bundle. The same HEAD, branch and tag references, and Git objects produce the same bundle bytes.</li>
             <li>It pins the bundle and a manifest to your IPFS node, and prints both CIDs.</li>
             <li>It writes two unsigned ATProto records. Sign and post them with your own account.</li>
           </ol>
