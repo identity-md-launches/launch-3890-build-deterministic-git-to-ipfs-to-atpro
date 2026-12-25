@@ -202,6 +202,10 @@ async function check(dir: string | undefined): Promise<number> {
     [`Bundle size ${m.bundle.size}`, bundle.length === m.bundle.size],
     [`Bundle HEAD ${m.headCommit}`, header?.head === m.headCommit],
     ["Restore command matches the fields", m.restore === restoreCommand(m.name, m.defaultBranch, m.bundle.cid)],
+    [
+      `Branch ${m.defaultBranch} in the bundle points at HEAD`,
+      !!header?.refs.some((r) => r.name === `refs/heads/${m.defaultBranch}` && r.oid === m.headCommit),
+    ],
   ];
   for (const [label, ok] of rows) say(`${ok ? "pass" : "FAIL"}  ${label}`);
   say(`Manifest CID ${(await fileCid(manifestBytes)).text}`);

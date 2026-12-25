@@ -1,17 +1,17 @@
 # Validation
 
-Run on 2026-12-25 on Linux arm64 with Node 24.21.0, git 2.43.0 and Kubo 0.39.0. This is the builder's own report.
+First run on 2026-12-25 on Linux arm64 with Node 24.21.0, git 2.43.0 and Kubo 0.39.0. The revision below was checked on Linux x86_64 with Node 24.21.0 and git 2.43.0, without Kubo or WebKit. This is the builder's own report.
 
 ## Results
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Typecheck and production build | `npm run build` | Pass |
-| Core and CLI tests | `npm test` | 13 of 13 pass |
-| Round trip | `npm run test:roundtrip` | All assertions pass, [log](../test/results/roundtrip.log) |
-| Browser checks, Chromium and WebKit | `npm run test:browser -- --live` | All pass, [log](../test/results/browser.log) |
-| Design probe taste@1 on `dist/` | `taste.mjs` | 16 of 16 pass |
-| axe-core, five page states, both engines | part of the browser run | No violations |
+| Typecheck and production build | `npm run build` | Pass, revision run |
+| Core, CLI and verification-flow tests | `npm test` | 21 of 21 pass, revision run |
+| Round trip | `npm run test:roundtrip` | All assertions pass in the first run, [log](../test/results/roundtrip.log). Not rerun: no IPFS node on the revision machine |
+| Browser checks, Chromium | `ENGINES=chromium npm run test:browser` | 20 of 20 pass, revision run, [log](../test/results/browser.log). WebKit and `--live` passed in the first run and were not rerun |
+| Design probe taste@1 on `dist/` | `taste.mjs` | 16 of 16 pass, revision run. The 390 screenshot shows the heading, field, Verify button and samples on the first screen |
+| axe-core, five page states | part of the browser run | No violations, Chromium, revision run |
 
 ### Round trip
 
@@ -28,6 +28,23 @@ The live cases use real services:
 - A well-known public CID returned matching bytes from `4everland.io` and `gateway.pinata.cloud`.
 - `house.ein.place` resolved and its PDS answered. It has no `place.ein.repo` records.
 - The `ein` sample gives "Partly checked", because no public gateway holds it.
+
+## Revision: reviewer findings
+
+Each high finding was first reproduced against the previous code by running the new tests with the old files restored (`git stash`); every one failed there and passes now. The tests are `test/verify.test.ts` (the browser flow in Node, with `fetch` replaced by replies built from the committed samples) and two new cases in `test/cli.test.ts`.
+
+| Finding | Where | Fix |
+| --- | --- | --- |
+| One gateway counted twice | `src/site/verify.ts:128` | Each line is parsed as a URL and kept once per origin. Capitals, default ports and trailing slashes collapse |
+| Record verified without a manifest | `src/site/verify.ts:571` | A record needs a resolved manifest and a passing "Record and manifest" check for "Verified". Otherwise "Partly checked", with the reason and the bundle results kept |
+| Receipt for another bundle passed | `src/site/verify.ts:483`, `src/core/manifest.ts:170` | One receipt check for both entry points: valid fields, CID recomputed, exact record, same `bundleCid` and `headCommit` as the record, then as the manifest |
+| Clone command could check out another commit | `src/site/verify.ts:357`, `src/site/App.tsx:123`, `cli/ein-anchor.ts:206` | The command passes, and is offered, only when `refs/heads/<defaultBranch>` in the bundle points at the published commit |
+| Tab in a submodule path | `cli/pack.ts:100` | Split at the first tab only |
+| Stopped receipts said "two gateways already matched" | `src/site/verify.ts:252`, `:323` | The caller passes the reason |
+| 255-character branch cap | `src/core/manifest.ts:69`, `lexicons/place.ein.repo.json` | Cap removed. Git's ref syntax checks stay |
+| Sample list unmounted, focus lost | `src/site/App.tsx:307`, `src/site/styles.css:96` | The list stays. A keyboard press moves focus to the result heading, which keeps it and shows the focus ring |
+| Slogan heading, clipped placeholder | `src/site/App.tsx:337` | "Verify a Git repository", "Check the bundle hash and get a clone command.", placeholder `bafkrei… or at://…` |
+| Publishing command not valid shell | `src/site/App.tsx:12`, `:421` | Uses `"$REPO_URL"` and `"$ATPROTO_HANDLE"`, with a line saying what to set. The browser test runs `bash -n` on the copied text |
 
 ## Not proven
 

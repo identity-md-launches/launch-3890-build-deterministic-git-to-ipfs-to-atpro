@@ -94,6 +94,40 @@ test("submodules: path, URL and pinned commit, including a missing .gitmodules e
   assert.deepEqual(m.refs.map((r: { name: string }) => r.name), ["refs/heads/trunk"]);
 });
 
+test("submodules: a tab inside the path keeps the whole path and its URL (eeb7ee0e)", () => {
+  const repo = makeRepo("tabbed");
+  const commit = git(repo, "rev-parse", "HEAD");
+  const path = "lib/x\ty";
+  git(repo, "config", "-f", ".gitmodules", "submodule.dep.path", path);
+  git(repo, "config", "-f", ".gitmodules", "submodule.dep.url", "https://github.com/example/dep");
+  git(repo, "add", ".gitmodules");
+  git(repo, "update-index", "--add", "--cacheinfo", `160000,${commit},${path}`);
+  git(repo, "commit", "-q", "-m", "tabbed submodule");
+  const out = join(temp, "out-tabbed");
+  const r = convert(repo, out);
+  assert.equal(r.status, 0, r.stderr);
+  const m = JSON.parse(readFileSync(join(out, "manifest.json"), "utf8"));
+  assert.deepEqual(m.submodules, [{ path, url: "https://github.com/example/dep", commit }]);
+});
+
+test("a long nested default branch is kept (f4a782a1)", () => {
+  const dir = join(temp, "longbranch");
+  mkdirSync(dir);
+  const branch = `${"a".repeat(130)}/${"b".repeat(130)}`;
+  git(dir, "init", "-q", "-b", branch);
+  writeFileSync(join(dir, "f"), "x");
+  git(dir, "add", ".");
+  git(dir, "commit", "-q", "-m", "one");
+  assert.equal(git(dir, "branch", "--show-current").length, 261);
+  const out = join(temp, "out-long");
+  const r = convert(dir, out);
+  assert.equal(r.status, 0, r.stderr);
+  const m = JSON.parse(readFileSync(join(out, "manifest.json"), "utf8"));
+  assert.equal(m.defaultBranch, branch);
+  git(out, "clone", "-q", "--branch", m.defaultBranch, m.bundle.file, "clone");
+  assert.equal(git(join(out, "clone"), "rev-parse", "HEAD"), git(dir, "rev-parse", "HEAD"));
+});
+
 test("refusals: unsafe URLs, empty repositories and a missing IPFS node", () => {
   for (const url of ["ext::sh -c id", "git@github.com:a/b", "http://github.com/a/b", "https://u:p@github.com/a/b", "file:///etc"]) {
     assert.equal(cli("convert", url, "--no-pin", "--out", join(temp, "never")).status, 1, url);

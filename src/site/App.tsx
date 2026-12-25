@@ -9,7 +9,7 @@ import {
 } from "./verify.ts";
 
 const samples: Sample[] = samplesJson;
-const CLONE_CLI = "node cli/ein-anchor.ts convert https://tangled.org/<owner>/<repo> --repo <your-handle>";
+const CLONE_CLI = 'node cli/ein-anchor.ts convert "$REPO_URL" --repo "$ATPROTO_HANDLE"';
 
 const size = (n: number) =>
   n < 1024 ? `${n} bytes` : n < 1024 * 1024 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`;
@@ -119,6 +119,8 @@ function Result({ report, onFile, onLarge, onRetry }: {
 }) {
   const { facts, bundle, verdict } = report;
   const working = verdict === "working";
+  // Offered only once the bundle shows the command's branch points at the published commit.
+  const commandChecked = report.checks.some((c) => c.id === "command" && c.status === "pass");
   const receipt = () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify({ ...report, finishedAt: new Date().toISOString() }, null, 2)], { type: "application/json" }));
     const a = document.createElement("a");
@@ -137,7 +139,7 @@ function Result({ report, onFile, onLarge, onRetry }: {
         </div>
       </div>
 
-      {report.command && verdict !== "failed" && !working && (
+      {report.command && commandChecked && verdict !== "failed" && !working && (
         <section aria-labelledby="clone">
           <h3 id="clone">Clone {facts?.name === "repository" ? "it" : facts?.name}</h3>
           <Command text={report.command} label="Clone command" />
@@ -301,9 +303,11 @@ export function App() {
     return () => removeEventListener("popstate", go);
   }, []);
 
-  const pick = (value: string) => {
+  /** A keyboard press (detail 0) moves focus to the result heading, which stays mounted while the text changes. */
+  const pick = (value: string, e: { detail: number }) => {
     setText(value);
     void start(value);
+    if (e.detail === 0) requestAnimationFrame(() => document.getElementById("verdict")?.focus({ preventScroll: true }));
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -330,8 +334,8 @@ export function App() {
       </header>
       <main id="main" tabIndex={-1}>
         <div className="intro">
-          <h1>Check the clone before you clone.</h1>
-          <p>Verifies git repositories published to IPFS and ATProto, in your browser.</p>
+          <h1>Verify a Git repository</h1>
+          <p>Check the bundle hash and get a clone command.</p>
         </div>
 
         <form onSubmit={submit} noValidate>
@@ -339,7 +343,7 @@ export function App() {
           <div className="field">
             <input
               ref={input} id="target" name="target" type="text" inputMode="url" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false}
-              placeholder="bafkrei… or at://name.example/place.ein.repo/…" value={text} onChange={(e) => setText(e.target.value)}
+              placeholder="bafkrei… or at://…" value={text} onChange={(e) => setText(e.target.value)}
               aria-invalid={error?.field === "input"} aria-describedby={error?.field === "input" ? "target-error" : undefined}
             />
             <button type="submit" className="button button-primary">Verify</button>
@@ -388,7 +392,7 @@ export function App() {
                     <li key={r.uri}>
                       <Tile hex={v.bundleSha256} />
                       <div><strong>{v.repoUrl}</strong><span className="quiet">Commit <code>{v.headCommit.slice(0, 12)}</code></span></div>
-                      <button type="button" className="button" onClick={() => pick(r.uri)}>Verify<span className="visually-hidden"> {v.repoUrl}</span></button>
+                      <button type="button" className="button" onClick={(e) => pick(r.uri, e)}>Verify<span className="visually-hidden"> {v.repoUrl}</span></button>
                     </li>
                   );
                 })}
@@ -397,25 +401,24 @@ export function App() {
           ))}
         </section>
 
-        {(view.kind !== "report" || !busy) && (
-          <section aria-labelledby="samples">
-            <h2 id="samples">Try a sample</h2>
-            <ul className="repos">
-              {samples.map((s) => (
-                <li key={s.manifestCid}>
-                  <Tile hex={s.sha256} />
-                  <div><strong>{s.name}</strong><span className="quiet">{s.host}, commit <code>{s.headCommit.slice(0, 12)}</code></span></div>
-                  <button type="button" className="button" onClick={() => pick(s.manifestCid)}>Verify<span className="visually-hidden"> {s.name}</span></button>
-                </li>
-              ))}
-            </ul>
-            <p className="quiet note">Each tile draws a bundle’s SHA-256, so equal hashes draw equal tiles.</p>
-          </section>
-        )}
+        <section aria-labelledby="samples">
+          <h2 id="samples">Try a sample</h2>
+          <ul className="repos">
+            {samples.map((s) => (
+              <li key={s.manifestCid}>
+                <Tile hex={s.sha256} />
+                <div><strong>{s.name}</strong><span className="quiet">{s.host}, commit <code>{s.headCommit.slice(0, 12)}</code></span></div>
+                <button type="button" className="button" onClick={(e) => pick(s.manifestCid, e)}>Verify<span className="visually-hidden"> {s.name}</span></button>
+              </li>
+            ))}
+          </ul>
+          <p className="quiet note">Each tile draws a bundle’s SHA-256, so equal hashes draw equal tiles.</p>
+        </section>
 
         <section id="publish" aria-labelledby="publish-title">
           <h2 id="publish-title">Publish a repository</h2>
           <p>Run the converter from this site’s source folder with Node, git and an IPFS node. It works with any public Tangled or GitHub repository.</p>
+          <p>Set <code>REPO_URL</code> to your public Tangled or GitHub repository URL and <code>ATPROTO_HANDLE</code> to your own handle before running this command.</p>
           <Command text={CLONE_CLI} label="Converter command" />
           <ol className="steps">
             <li>The converter packs every branch and tag into one bundle. The same commits always give the same bytes.</li>

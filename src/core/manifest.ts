@@ -69,7 +69,6 @@ export function shellQuote(word: string): string {
 export function isBranchName(name: string): boolean {
   return (
     name.length > 0 &&
-    name.length <= 255 &&
     !/^[-./]|[./]$|\.\.|\/\/|\/\.|@\{|\.lock(?:\/|$)|[\x00-\x20\x7f~^:?*[\\]/.test(name)
   );
 }
@@ -163,6 +162,23 @@ export function recordProblems(value: unknown): string[] {
     "bundleSha256 is not a SHA-256.",
   );
   need(typeof value.cloneCmd === "string", "cloneCmd is missing.");
+  need(typeof value.createdAt === "string" && !Number.isNaN(Date.parse(value.createdAt)), "createdAt is not a date.");
+  return out;
+}
+
+/** Validates an untrusted place.ein.job receipt. An empty list means every required field is well formed. */
+export function jobProblems(value: unknown): string[] {
+  if (!isObject(value) || value.$type !== JOB_COLLECTION) return [`$type is not ${JOB_COLLECTION}.`];
+  const out: string[] = [];
+  const need = (ok: boolean, text: string) => void (ok || out.push(text));
+  const repo = value.repo;
+  need(
+    isObject(repo) && typeof repo.uri === "string" && repo.uri.startsWith("at://") && typeof repo.cid === "string" && isCid(repo.cid),
+    "repo is not a strong reference.",
+  );
+  need(typeof value.manifestCid === "string" && isCid(value.manifestCid), "manifestCid is not a CIDv1.");
+  need(typeof value.bundleCid === "string" && isCid(value.bundleCid), "bundleCid is not a CIDv1.");
+  need(typeof value.headCommit === "string" && OID.test(value.headCommit), "headCommit is not a commit hash.");
   need(typeof value.createdAt === "string" && !Number.isNaN(Date.parse(value.createdAt)), "createdAt is not a date.");
   return out;
 }

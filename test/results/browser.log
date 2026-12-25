@@ -1,53 +1,24 @@
-Browser checks on dist/, 2026-12-25T14:38:20.591Z
+Browser checks on dist/, 2026-12-25T15:04:11.203Z
 
-PASS  chromium no gateway answers: page copy is hashed, but the verdict stays partial
 PASS  chromium gateways that send wrong bytes are refused
-PASS  webkit   gateways that send wrong bytes are refused
-PASS  webkit   no gateway answers: page copy is hashed, but the verdict stays partial
+PASS  chromium no gateway answers: page copy is hashed, but the verdict stays partial
 PASS  chromium one bad gateway does not block two good ones
 PASS  chromium manifest CID on two gateways is verified
 PASS  chromium bundle CID pasted directly
-PASS  webkit   one bad gateway does not block two good ones
-PASS  webkit   manifest CID on two gateways is verified
-PASS  webkit   bundle CID pasted directly
-PASS  chromium record without a receipt checks the bundle against the record
 PASS  chromium record address: PDS record, receipt, manifest and bundle
 PASS  chromium receipt address follows its link to the record
-PASS  webkit   receipt address follows its link to the record
-PASS  webkit   record address: PDS record, receipt, manifest and bundle
-PASS  chromium handle with no records shows the next step
-PASS  webkit   record without a receipt checks the bundle against the record
+PASS  chromium record without a receipt checks the bundle, but is only partly checked
 PASS  chromium record with an altered clone command is refused
 PASS  chromium handle lists its repositories, then verifies one
+PASS  chromium handle with no records shows the next step
 PASS  chromium handle that the DID does not claim is refused
-PASS  webkit   record with an altered clone command is refused
-PASS  webkit   handle with no records shows the next step
-PASS  webkit   handle lists its repositories, then verifies one
-PASS  chromium deep link, back button and keyboard submit
-PASS  webkit   handle that the DID does not claim is refused
-PASS  chromium input errors: message, focus and recovery
+PASS  chromium one gateway written two ways is refused
+PASS  chromium publishing command is valid shell once its variables are set
+PASS  chromium keyboard sample check keeps the list and focuses the result heading
 PASS  chromium bundle file from disk completes a check
-PASS  webkit   input errors: message, focus and recovery
-PASS  webkit   deep link, back button and keyboard submit
-PASS  webkit   bundle file from disk completes a check
+PASS  chromium input errors: message, focus and recovery
+PASS  chromium deep link, back button and keyboard submit
 PASS  chromium axe-core finds no violations in five states
-PASS  webkit   axe-core finds no violations in five states
-PASS  webkit   no sideways scroll from 320 to 1440, before and after a check
 PASS  chromium no sideways scroll from 320 to 1440, before and after a check
-      No repositories published yet
-PASS  chromium LIVE  real handle on pds.ein.place
-      No answer Manifest from ipfs.io Could not connect, 421 ms
-      No answer Manifest from dweb.link Could not connect, 442 ms
-      Match Manifest from 4everland.io Bytes match the CID, 117.0 KB, 1.0 s
-      Match Manifest from gateway.pinata.cloud Bytes match the CID, 117.0 KB, 5.0 s
-PASS  chromium LIVE  real gateways, public CID that is not a manifest
-      Partly checked: Every hash matches, but no gateway returned the manifest. Pin it, then check again.
-      No answer Manifest from ipfs.io Could not connect, 263 ms
-      No answer Manifest from dweb.link Could not connect, 189 ms
-      No answer Manifest from 4everland.io Could not connect, 31.0 s
-      No answer Manifest from gateway.pinata.cloud No answer in time, 45.0 s
-      Match Manifest from this page’s copy Bytes match the CID, 2.3 KB, 14 ms
-      Match Bundle from this page’s copy Bytes match the CID, 1.2 MB, 23 ms
-PASS  chromium LIVE  ein sample against real gateways
 
 RESULT  all browser checks passed

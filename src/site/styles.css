@@ -93,7 +93,7 @@ code, pre, input, textarea { font-variant-ligatures: none; }
 ::marker { font-variant-numeric: normal; }
 code { overflow-wrap: anywhere; }
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-main:focus, h2:focus { outline: none; }
+main:focus, h2:focus:not(:focus-visible) { outline: none; }
 [id] { scroll-margin-top: var(--space-4); }
 
 .bar, main {

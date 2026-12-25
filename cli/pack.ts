@@ -97,8 +97,10 @@ function readSubmodules(dir: string, commit: string, env: NodeJS.ProcessEnv): Su
     for (const s of sections.values()) if (s.path && s.url) urls.set(s.path, s.url);
   }
   return links.map((l) => {
-    const [meta, path] = l.split("\t") as [string, string];
-    return { path, url: urls.get(path) ?? null, commit: meta.split(" ")[2]! };
+    // Only the first tab ends the metadata. A path may itself contain tabs, and -z leaves it unquoted.
+    const tab = l.indexOf("\t");
+    const path = l.slice(tab + 1);
+    return { path, url: urls.get(path) ?? null, commit: l.slice(0, tab).split(" ")[2]! };
   });
 }
 

@@ -68,6 +68,7 @@ test("untrusted names cannot reach the shell", () => {
   assert.throws(() => restoreCommand("x;id", "main", sample.bundle.cid));
   for (const bad of ["-u", "a b", "a..b", "x\ny", "", "a.lock", "/a", "a/"]) assert.equal(isBranchName(bad), false, bad);
   assert.equal(isBranchName("feature/x-1"), true);
+  assert.equal(isBranchName(`${"a".repeat(130)}/${"b".repeat(130)}`), true);
   assert.equal(repoName("https://tangled.org/a/b.git"), "b");
   assert.equal(repoName("https://github.com/a/..%2f$(id)"), "id-");
   assert.deepEqual(manifestProblems(sample), []);
@@ -88,7 +89,7 @@ test("input: CIDs, gateway links, handles, DIDs and record addresses", () => {
     assert.throws(() => readInput(t), InputError, t);
   }
   assert.equal(parseAtUri("at://a.b/c.d.e/../x"), null);
-  assert.throws(() => readGateways("https://ipfs.io"), /two gateways/);
+  assert.throws(() => readGateways("https://ipfs.io"), /two different gateways/);
   assert.throws(() => readGateways("http://ipfs.io https://dweb.link"), /not a gateway/);
   assert.equal(readGateways("https://ipfs.io/\nhttp://localhost:8080").length, 2);
 });

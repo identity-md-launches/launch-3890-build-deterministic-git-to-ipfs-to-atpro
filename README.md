@@ -78,16 +78,17 @@ The CID uses Kubo's `ipfs add --cid-version=1` layout. The converter computes it
 Paste a manifest CID, bundle CID, handle, DID, or the `at://` address of either record. The page:
 
 1. reads the record from the account's PDS with `getRecord` and recomputes its CID;
-2. asks every listed gateway for the manifest, and needs matching bytes from two;
-3. downloads the bundle, then recomputes its SHA-256 and CID and reads its HEAD;
-4. rebuilds the clone command from the checked fields. A published command that differs is never offered for copying.
+2. checks the `place.ein.job` receipt the same way whether it was pasted or found beside the record: every field well formed, its content rebuilds to its CID, it points at this exact record, and its `bundleCid` and `headCommit` equal the record's and the manifest's;
+3. asks every listed gateway for the manifest, and needs matching bytes from two different gateways. Gateways are compared by origin, so `https://IPFS.io:443` and `https://ipfs.io` are one gateway;
+4. downloads the bundle, then recomputes its SHA-256 and CID and reads its HEAD;
+5. rebuilds the clone command from the checked fields, and offers it only when the bundle's `refs/heads/<defaultBranch>` points at the published commit, because that branch is what `git clone --branch` checks out. A published command that differs is never offered for copying.
 
-"Verified" needs all of that. "Partly checked" means nothing failed, but a gateway or the bundle is missing. The three samples ship a copy of their manifest with the page, and two ship the bundle. A copy is hashed like any other source, but does not count as a gateway.
+"Verified" needs all of that. "Partly checked" means nothing failed, but a gateway, the bundle or a link is missing. A record with no valid receipt is at most "Partly checked", because its manifest was never read. The three samples ship a copy of their manifest with the page, and two ship the bundle. A copy is hashed like any other source, but does not count as a gateway.
 
 ## Tests
 
 ```sh
-npm test                                          # core and CLI, offline
+npm test                                          # core, CLI and the verification flow, offline
 KUBO=/path/to/ipfs npm run test:roundtrip         # real repositories, two real IPFS nodes
 PLAYWRIGHT=/path/to/playwright/index.mjs npm run test:browser
 ```

@@ -4,11 +4,11 @@ import {
   type FoundRecord, type Identity,
 } from "../core/atproto.ts";
 import { readBundleHeader } from "../core/bundle.ts";
-import { checkCid, concat, isCid, parseCid, type Bytes, type Cid } from "../core/cid.ts";
+import { checkCid, concat, parseCid, type Bytes, type Cid } from "../core/cid.ts";
 import { recordCid } from "../core/dagcbor.ts";
 import {
-  isBranchName, JOB_COLLECTION, MANIFEST_SCHEMA, manifestProblems, recordMismatches, recordProblems, REPO_COLLECTION,
-  repoName, restoreCommand, type Manifest, type RepoRecord,
+  isBranchName, JOB_COLLECTION, jobProblems, MANIFEST_SCHEMA, manifestProblems, recordMismatches, recordProblems,
+  REPO_COLLECTION, repoName, restoreCommand, type JobRecord, type Manifest, type RepoRecord,
 } from "../core/manifest.ts";
 
 export const DEFAULT_GATEWAYS = [
@@ -121,14 +121,33 @@ export function readInput(raw: string): Target {
   }
 }
 
+/**
+ * Reads the gateway list as canonical origins, so one gateway written two ways
+ * (capitals, a default port, a trailing slash) counts once.
+ */
 export function readGateways(text: string): string[] {
-  const list = [...new Set(text.split(/[\s,]+/).filter(Boolean).map((g) => g.replace(/\/+$/, "")))];
-  for (const g of list) {
-    if (!/^(https:\/\/[^/\s?#@]+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/.test(g)) {
+  const list: string[] = [];
+  for (const raw of text.split(/[\s,]+/).filter(Boolean)) {
+    const g = raw.replace(/\/+$/, "");
+    let url: URL | null = null;
+    try {
+      url = new URL(g);
+    } catch {
+      url = null;
+    }
+    const local = url?.protocol === "http:" && (url.hostname === "localhost" || url.hostname === "127.0.0.1");
+    if (!url || !/^[a-z]+:\/\/[^/\s?#@]+$/i.test(g) || !(url.protocol === "https:" || local)) {
       throw new InputError(`${g} is not a gateway address. Use the form https://ipfs.io.`);
     }
+    if (!list.includes(url.origin)) list.push(url.origin);
   }
-  if (list.length < NEEDED) throw new InputError("List at least two gateways, one per line.");
+  if (list.length < NEEDED) {
+    throw new InputError(
+      list.length === 1
+        ? `Every line names ${list[0]}. List at least two different gateways, one per line.`
+        : "List at least two different gateways, one per line.",
+    );
+  }
   return list;
 }
 
@@ -196,8 +215,21 @@ class Run {
     if (!this.o.signal.aborted) this.o.onUpdate(this.report);
   }
 
+  /** Adds a check, or updates it in place so the list keeps its order. */
   check(id: string, label: string, status: Check["status"], detail: string) {
-    this.update({ checks: [...this.report.checks.filter((c) => c.id !== id), { id, label, status, detail }] });
+    const next = { id, label, status, detail };
+    const { checks } = this.report;
+    this.update({ checks: checks.some((c) => c.id === id) ? checks.map((c) => (c.id === id ? next : c)) : [...checks, next] });
+  }
+
+  /**
+   * The clone command is only offered once the bundle shows that the branch it checks out
+   * points at the published commit. Until then it stays open; a changed text fails at once.
+   */
+  commandText(published: string, rebuilt: string) {
+    this.check("command", "Clone command", published === rebuilt ? "open" : "fail", published === rebuilt
+      ? "The published command equals the one rebuilt from the checked fields. Waiting for the bundle to confirm its branch."
+      : "The published command differs from the one rebuilt from the checked fields. Do not run it.");
   }
 
   source(receipt: SourceReceipt) {
@@ -217,6 +249,7 @@ class Run {
   /** Asks one source, hashes what it sent, and records a receipt either way. */
   async ask(
     subject: "Manifest" | "Bundle", cid: Cid, url: string, gateway: boolean, limit: number, signal: AbortSignal, timeout: number,
+    stopReason = "Stopped",
   ): Promise<Bytes | null> {
     const base = { subject, url, gateway, source: gateway ? new URL(url).host : "this page’s copy" };
     this.source({ ...base, status: "pending", detail: "Waiting" });
@@ -235,7 +268,7 @@ class Run {
       const stopped = signal.aborted;
       this.source({
         ...base, status: stopped ? "skipped" : "failed",
-        detail: stopped ? "Not needed, two gateways already matched" : why(e),
+        detail: stopped ? stopReason : why(e),
         ms: Math.round(performance.now() - start),
       });
       return null;
@@ -250,7 +283,9 @@ class Run {
     let good: Bytes | null = null;
     let matches = 0;
     const jobs = this.o.gateways.map(async (g) => {
-      const bytes = await this.ask(subject, cid, `${g}/ipfs/${cid.text}`, true, limit, signal, timeout);
+      const bytes = await this.ask(
+        subject, cid, `${g}/ipfs/${cid.text}`, true, limit, signal, timeout, `Stopped after ${NEEDED === 2 ? "two" : NEEDED} gateways matched the CID`,
+      );
       if (bytes) {
         good ??= bytes;
         if (++matches >= NEEDED) stop.abort();
@@ -284,7 +319,9 @@ class Run {
     let good: Bytes | null = null;
     await Promise.all(
       rest.map(async (r) => {
-        const bytes = await this.ask("Bundle", cid, `${r.g}/ipfs/${cid.text}`, true, limit, signal, this.o.timeout ?? 45_000);
+        const bytes = await this.ask(
+          "Bundle", cid, `${r.g}/ipfs/${cid.text}`, true, limit, signal, this.o.timeout ?? 45_000, "Stopped after one bundle matched the CID",
+        );
         if (bytes && !good) {
           good = bytes;
           stop.abort();
@@ -294,7 +331,7 @@ class Run {
     return good;
   }
 
-  async checkBundle(bytes: Bytes, head: string | null) {
+  async checkBundle(bytes: Bytes, head: string | null, branch: string | null) {
     const b = this.report.bundle!;
     const r = await checkCid(parseCid(b.cid), bytes);
     this.update({ bundle: { ...b, computed: r.sha256, size: b.size ?? bytes.length } });
@@ -314,6 +351,15 @@ class Run {
       this.check("head", "Bundle HEAD", header.head === head ? "pass" : "fail", header.head === head
         ? "The bundle lists the published commit as HEAD."
         : `The bundle lists ${header.head ?? "no HEAD"}.`);
+    }
+    const command = this.report.checks.find((c) => c.id === "command");
+    if (head && branch && command && command.status !== "fail") {
+      // git clone --branch checks out refs/heads/<branch>, not the bundle's HEAD line.
+      const ref = header && !header.prerequisites ? header.refs.find((r) => r.name === `refs/heads/${branch}`) : undefined;
+      this.check("command", "Clone command", ref?.oid === head ? "pass" : "fail", ref?.oid === head
+        ? `The command equals the one rebuilt from the checked fields, and branch ${branch} in the bundle points at the published commit.`
+        : ref ? `Branch ${branch} in the bundle points at ${ref.oid}, not the published commit. Do not run it.`
+          : `The bundle has no branch ${branch}, so the command cannot check out the published commit. Do not run it.`);
     }
     return header;
   }
@@ -344,14 +390,14 @@ class Run {
     const m = value as Manifest;
     const command = restoreCommand(m.name, m.defaultBranch, m.bundle.cid);
     this.check("manifest", "Manifest format", "pass", "Every required field is present and valid.");
-    this.check("command", "Clone command", m.restore === command ? "pass" : "fail", m.restore === command
-      ? "The published command equals the one rebuilt from the checked fields."
-      : "The published command differs from the one rebuilt from the checked fields. Do not run it.");
+    this.commandText(m.restore, command);
     if (record) {
       const diff = recordMismatches(record, m);
+      if (this.receipt?.bundleCid !== m.bundle.cid) diff.push("the receipt's bundleCid");
+      if (this.receipt?.headCommit !== m.headCommit) diff.push("the receipt's headCommit");
       this.check("linked", "Record and manifest", diff.length ? "fail" : "pass", diff.length
-        ? `These fields differ: ${diff.join(", ")}.`
-        : "The record and the manifest say the same thing.");
+        ? `These fields differ from the manifest: ${diff.join(", ")}.`
+        : "The record, its receipt and the manifest name the same bundle and commit.");
     }
     this.update({
       command, claimedCommand: m.restore === command ? null : m.restore,
@@ -361,10 +407,10 @@ class Run {
         tree: m.headTree, refs: m.refs, submodules: m.submodules,
       },
     });
-    await this.fetchBundle(m.headCommit);
+    await this.fetchBundle(m.headCommit, m.defaultBranch);
   }
 
-  async fetchBundle(head: string) {
+  async fetchBundle(head: string, branch: string) {
     const b = this.report.bundle!;
     if ((b.size ?? 0) > AUTO_LIMIT && !this.o.large) {
       this.update({ tooLarge: true });
@@ -376,7 +422,7 @@ class Run {
     const bytes = this.report.manifestCid
       ? await this.bundleBytes(cid, limit)
       : await this.fromGateways("Bundle", cid, limit, BUNDLE_TIMEOUT);
-    if (bytes) await this.checkBundle(bytes, head);
+    if (bytes) await this.checkBundle(bytes, head, branch);
     this.finish();
   }
 
@@ -386,10 +432,13 @@ class Run {
       sources: this.report.sources.map((s) => ({ ...s, subject: "Bundle" as const })),
       bundle: { cid: cid.text, sha256: null, size: bytes.length, computed: null, file: "repository.bundle" },
     });
-    const header = await this.checkBundle(bytes, null);
+    const header = await this.checkBundle(bytes, null, null);
     const branches = (header?.refs ?? []).filter((r) => r.name.startsWith("refs/heads/") && r.oid === header!.head);
     const names = branches.map((r) => r.name.slice(11)).filter(isBranchName);
     const branch = names.find((n) => n === "main" || n === "master") ?? names[0] ?? null;
+    if (branch && !header?.prerequisites) {
+      this.check("command", "Clone command", "pass", `Built from the bundle itself: branch ${branch} points at its HEAD.`);
+    }
     this.update({
       command: branch ? restoreCommand("repository", branch, cid.text) : null,
       facts: {
@@ -424,29 +473,57 @@ class Run {
     return found;
   }
 
+  receipt: JobRecord | null = null;
+
+  /**
+   * The one receipt check, for a pasted receipt and for one found beside the record. The receipt
+   * must be well formed, rebuild to its CID, point at this exact record, and name the record's
+   * bundle and commit. Returns the manifest CID only when all of that holds.
+   */
+  async checkReceipt(job: FoundRecord, repo: FoundRecord, resolvedUri: string): Promise<string | null> {
+    const fail = (detail: string) => {
+      this.check("strong-ref", "Receipt link", "fail", detail);
+      return null;
+    };
+    const problems = jobProblems(job.value);
+    if (problems.length) return fail(`The ${JOB_COLLECTION} receipt is not valid. ${problems.join(" ")}`);
+    const cid = await recordCid(job.value).then((c) => c.text, () => null);
+    if (cid !== job.cid) return fail("The receipt does not rebuild to the CID its PDS reported.");
+    const j = job.value as unknown as JobRecord;
+    if (j.repo.uri !== repo.uri && resolvedUri !== repo.uri) return fail("The receipt links to a different record.");
+    if (j.repo.cid !== repo.cid) return fail("The record changed after the receipt was written.");
+    const r = repo.value as Record<string, unknown>;
+    const diff = (["bundleCid", "headCommit"] as const).filter((k) => j[k] !== r[k]);
+    if (diff.length) return fail(`The receipt describes another conversion: its ${diff.join(" and ")} differ from the record.`);
+    this.receipt = j;
+    this.check("strong-ref", "Receipt link", "pass", "The receipt points at this exact version of the record, with the same bundle and commit.");
+    return j.manifestCid;
+  }
+
   async fromRecord(authority: string, collection: string, rkey: string) {
     this.update({ step: "Finding the account" });
     const id = await resolveIdentity(authority);
     this.update({ step: "Reading the record from its PDS" });
     let found = await this.readRecord(id, collection, rkey);
     let manifestCid: string | null = null;
+    let noManifest = `No ${JOB_COLLECTION} receipt links this record to a manifest, so the manifest was not checked.`;
     if (collection === JOB_COLLECTION) {
-      const job = found.value as { repo?: { uri?: unknown; cid?: unknown }; manifestCid?: unknown };
-      const target = parseAtUri(String(job.repo?.uri ?? ""));
+      const job = found;
+      const target = parseAtUri(String((job.value as { repo?: { uri?: unknown } }).repo?.uri ?? ""));
       if (!target || target.collection !== REPO_COLLECTION) throw new Error(`This receipt does not link to a ${REPO_COLLECTION} record.`);
-      if (typeof job.manifestCid === "string" && isCid(job.manifestCid)) manifestCid = job.manifestCid;
       const owner = target.authority === id.did ? id : await resolveIdentity(target.authority);
       found = await this.readRecord(owner, REPO_COLLECTION, target.rkey);
-      this.check("strong-ref", "Receipt link", job.repo?.cid === found.cid ? "pass" : "fail", job.repo?.cid === found.cid
-        ? "The receipt points at this exact version of the record."
-        : "The record changed after the receipt was written.");
+      manifestCid = await this.checkReceipt(job, found, `at://${owner.did}/${REPO_COLLECTION}/${target.rkey}`);
     } else {
       const jobs = await listRecords(id, JOB_COLLECTION).catch(() => []);
-      const linked = jobs.find((j) => {
-        const v = j.value as { repo?: { uri?: unknown; cid?: unknown }; manifestCid?: unknown };
-        return v?.repo?.uri === found.uri && v.repo.cid === found.cid && isCid(String(v.manifestCid));
-      });
-      if (linked) manifestCid = String(linked.value.manifestCid);
+      const linking = jobs.filter((j) => (j?.value as { repo?: { uri?: unknown } } | undefined)?.repo?.uri === found.uri);
+      const linked = linking.find((j) => (j.value as { repo?: { cid?: unknown } }).repo?.cid === found.cid) ?? linking[0];
+      if (linked && typeof linked.uri === "string" && typeof linked.cid === "string") {
+        manifestCid = await this.checkReceipt(linked, found, found.uri);
+      }
+    }
+    if (!manifestCid && this.report.checks.some((c) => c.id === "strong-ref")) {
+      noManifest = "The receipt did not pass, so its manifest was not used.";
     }
     const problems = recordProblems(found.value);
     this.update({ recordUri: found.uri });
@@ -458,12 +535,10 @@ class Run {
     this.check("record", "Record format", "pass", "Every required field is present and valid.");
     if (manifestCid) return this.fromCid(parseCid(manifestCid), r);
 
-    this.check("linked", "Record and manifest", "open", `No ${JOB_COLLECTION} receipt links this record to a manifest.`);
+    this.check("linked", "Record and manifest", "open", noManifest);
     const name = repoName(r.repoUrl);
     const command = restoreCommand(name, r.defaultBranch, r.bundleCid);
-    this.check("command", "Clone command", r.cloneCmd === command ? "pass" : "fail", r.cloneCmd === command
-      ? "The published command equals the one rebuilt from the checked fields."
-      : "The published command differs from the one rebuilt from the checked fields. Do not run it.");
+    this.commandText(r.cloneCmd, command);
     this.update({
       command, claimedCommand: r.cloneCmd === command ? null : r.cloneCmd,
       bundle: { cid: r.bundleCid, sha256: r.bundleSha256, size: null, computed: null, file: `${name}.bundle` },
@@ -472,7 +547,7 @@ class Run {
         tree: null, refs: [], submodules: [],
       },
     });
-    await this.fetchBundle(r.headCommit);
+    await this.fetchBundle(r.headCommit, r.defaultBranch);
   }
 
   finish() {
@@ -493,6 +568,16 @@ export function judge(r: Report): Pick<Report, "verdict" | "message"> {
   const subject = r.manifestCid ? "Manifest" : "Bundle";
   const matches = r.sources.filter((s) => s.gateway && s.subject === subject && s.status === "match").length;
   const answered = matches === 0 ? "no gateway" : `only ${matches} of ${NEEDED} gateways`;
+  // A record is only fully checked through its manifest, reached by a receipt that passed.
+  const linked = r.checks.find((c) => c.id === "linked");
+  if (r.recordUri && (!r.manifestCid || linked?.status !== "pass")) {
+    const why = linked?.status === "open" ? linked.detail : "The record was not linked to a checked manifest.";
+    if (r.bundle?.computed) return { verdict: "partial", message: `The bundle matches the record. ${why}` };
+  }
+  const open = r.checks.filter((c) => c.status === "open");
+  if (r.bundle?.computed && open.length) {
+    return { verdict: "partial", message: `The bundle hash matches, but not everything was checked. ${open.map((c) => c.detail).join(" ")}` };
+  }
   if (r.bundle?.computed && matches >= NEEDED) {
     return { verdict: "verified", message: `Every hash was recomputed in this browser, and ${NEEDED} gateways sent the same bytes.` };
   }
@@ -530,7 +615,7 @@ export async function verify(input: string, target: Target, o: Options): Promise
 export async function checkFile(report: Report, bytes: Bytes, o: Options): Promise<Report> {
   const run = new Run(report.input, o);
   run.report = { ...report, tooLarge: false };
-  await run.checkBundle(bytes, report.facts?.head ?? null);
+  await run.checkBundle(bytes, report.facts?.head ?? null, report.facts?.branch ?? null);
   run.finish();
   return run.report;
 }
